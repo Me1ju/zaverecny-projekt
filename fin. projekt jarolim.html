@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Matthew Jarolim + Claude Sonnet 4.6 (Anthropic)" />
+  <meta name="description" content="Vzdělávací web o gamblinku, historii kasin a zodpovědném hraní." />
+  <title>🎰 Casino Edu — Svět Her & Hazardu</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Oswald:wght@300;400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── CSS Variables ─────────────────────────────────────── */
+    :root {
+      --bg:        #08080f;
+      --bg2:       #10101c;
+      --bg3:       #1a1a2e;
+      --gold:      #f5c518;
+      --gold-dim:  #b8930e;
+      --red:       #e63950;
+      --green:     #00e676;
+      --blue-neo:  #00cfff;
+      --text:      #f0e6d3;
+      --muted:     #8a7f72;
+      --border:    rgba(245,197,24,.25);
+      --radius:    12px;
+      --glow-gold: 0 0 18px rgba(245,197,24,.6);
+      --glow-red:  0 0 18px rgba(230,57,80,.7);
+      --glow-grn:  0 0 18px rgba(0,230,118,.6);
+    }
+
+    /* ─── Reset & Base ──────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Crimson Text', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ─── Pages (single-file SPA) ───────────────────────────── */
+    .page { display: none; }
+    .page.active { display: block; animation: fadeIn .45s ease; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+
+    /* ─── Navigation ────────────────────────────────────────── */
+    #main-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(8,8,15,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+      height: 64px;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: var(--glow-gold);
+      cursor: pointer;
+      letter-spacing: 2px;
+    }
+
+    .nav-links { display: flex; gap: 0; }
+
+    .nav-links button {
+      background: none; border: none; cursor: pointer;
+      font-family: 'Oswald', sans-serif;
+      font-size: .85rem; letter-spacing: 1.5px;
+      color: var(--muted);
+      padding: .5rem 1.1rem;
+      transition: color .2s, border-bottom .2s;
+      border-bottom: 2px solid transparent;
+      text-transform: uppercase;
+    }
+    .nav-links button:hover,
+    .nav-links button.nav-active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    /* ─── Hero ──────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      background:
+        linear-gradient(to bottom, rgba(8,8,15,.65) 0%, rgba(8,8,15,.9) 60%, var(--bg) 100%),
+        url('https://images.unsplash.com/photo-1596838132731-3301c3fd4317?w=1600&q=80') center/cover no-repeat;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 7rem 2rem 4rem;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(245,197,24,.12);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-family: 'Oswald', sans-serif;
+      font-size: .75rem; letter-spacing: 3px;
+      padding: .35rem 1.2rem;
+      border-radius: 40px;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+    }
+
+    h1.hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 7vw, 6rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: #fff;
+      text-shadow: 0 0 40px rgba(245,197,24,.3);
+      margin-bottom: 1.2rem;
+    }
+    h1.hero-title span { color: var(--gold); }
+
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+    .btn {
+      font-family: 'Oswald', sans-serif;
+      font-size: .9rem; letter-spacing: 2px;
+      padding: .75rem 2rem;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      text-transform: uppercase;
+      transition: all .25s;
+      text-decoration: none;
+    }
+    .btn-gold {
+      background: var(--gold); color: #08080f;
+      border-color: var(--gold);
+    }
+    .btn-gold:hover { background: transparent; color: var(--gold); box-shadow: var(--glow-gold); }
+    .btn-outline {
+      background: transparent; color: var(--text);
+      border-color: rgba(240,230,211,.3);
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ─── Section layout ────────────────────────────────────── */
+    .section-wrap {
+      max-width: 1100px; margin: 0 auto; padding: 5rem 2rem;
+    }
+
+    h2.section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      color: var(--gold);
+      margin-bottom: .4rem;
+    }
+    h3.sub-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--text);
+      margin: 2rem 0 .6rem;
+    }
+
+    .divider {
+      width: 60px; height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--red));
+      margin-bottom: 2.5rem;
+    }
+
+    .lead { font-size: 1.1rem; color: var(--muted); margin-bottom: 2rem; }
+
+    /* ─── Back button ───────────────────────────────────────── */
+    .back-btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      font-family: 'Oswald', sans-serif; font-size: .8rem; letter-spacing: 2px;
+      color: var(--muted); cursor: pointer;
+      background: none; border: 1px solid rgba(138,127,114,.3);
+      padding: .4rem 1rem; border-radius: 4px; text-transform: uppercase;
+      margin-bottom: 2.5rem; transition: color .2s, border-color .2s;
+    }
+    .back-btn:hover { color: var(--gold); border-color: var(--gold); }
+
+    /* ─── Cards grid ────────────────────────────────────────── */
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem; margin-top: 1rem;
+    }
+
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.8rem 1.5rem;
+      cursor: pointer;
+      transition: transform .25s, box-shadow .25s, border-color .25s;
+      position: relative; overflow: hidden;
+    }
+    .card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(245,197,24,.04), transparent);
+      opacity: 0; transition: opacity .3s;
+    }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(0,0,0,.5), var(--glow-gold); border-color: var(--gold); }
+    .card:hover::before { opacity: 1; }
+
+    .card-icon { font-size: 2.2rem; margin-bottom: .8rem; display: block; }
+    .card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem; color: var(--gold); margin-bottom: .5rem;
+    }
+    .card p { font-size: .95rem; color: var(--muted); }
+    .card-arrow {
+      display: inline-flex; align-items: center; gap: .4rem;
+      font-family: 'Oswald', sans-serif; font-size: .75rem; letter-spacing: 1.5px;
+      color: var(--gold); margin-top: 1rem; text-transform: uppercase;
+      opacity: 0; transform: translateX(-6px); transition: opacity .25s, transform .25s;
+    }
+    .card:hover .card-arrow { opacity: 1; transform: none; }
+
+    /* ─── Timeline (Historie) ───────────────────────────────── */
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 2px; background: linear-gradient(to bottom, var(--gold), var(--red), transparent);
+    }
+    .tl-item { position: relative; margin-bottom: 2.5rem; padding-left: 1.5rem; }
+    .tl-dot {
+      position: absolute; left: -2.1rem; top: .35rem;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--gold); box-shadow: var(--glow-gold);
+      border: 2px solid var(--bg);
+    }
+    .tl-year {
+      font-family: 'Oswald', sans-serif;
+      font-size: .8rem; letter-spacing: 2px; color: var(--gold); text-transform: uppercase;
+      margin-bottom: .2rem;
+    }
+    .tl-item h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: .4rem; }
+    .tl-item p { color: var(--muted); font-size: .98rem; }
+
+    /* ─── Accordion ─────────────────────────────────────────── */
+    .accordion { margin-top: 1rem; }
+
+    .acc-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: .75rem;
+      overflow: hidden;
+    }
+
+    .acc-header {
+      width: 100%; background: var(--bg2); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 1.4rem;
+      color: var(--text);
+      font-family: 'Oswald', sans-serif; font-size: 1rem; letter-spacing: 1px;
+      text-align: left; transition: background .2s;
+      text-transform: uppercase;
+    }
+    .acc-header:hover { background: var(--bg3); }
+    .acc-header.open { color: var(--gold); background: var(--bg3); }
+
+    .acc-icon {
+      font-size: 1.2rem; transition: transform .3s;
+    }
+    .acc-header.open .acc-icon { transform: rotate(45deg); }
+
+    .acc-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height .4s ease, padding .3s;
+      background: var(--bg3); padding: 0 1.4rem;
+      font-size: .97rem; color: var(--muted); line-height: 1.8;
+    }
+    .acc-body.open { max-height: 600px; padding: 1.2rem 1.4rem; }
+
+    /* ─── Gallery ───────────────────────────────────────────── */
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1rem; margin-top: 1.5rem;
+    }
+    @media (max-width: 600px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .gal-item {
+      aspect-ratio: 4/3; border-radius: var(--radius); overflow: hidden;
+      cursor: pointer; position: relative;
+      border: 1px solid var(--border);
+    }
+    .gal-item img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .4s, filter .4s;
+      filter: saturate(.7) brightness(.8);
+    }
+    .gal-item:hover img { transform: scale(1.08); filter: saturate(1) brightness(1); }
+    .gal-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(8,8,15,.85), transparent);
+      display: flex; align-items: flex-end; padding: .8rem;
+      opacity: 0; transition: opacity .3s;
+    }
+    .gal-item:hover .gal-overlay { opacity: 1; }
+    .gal-label {
+      font-family: 'Oswald', sans-serif; font-size: .8rem; color: var(--gold); letter-spacing: 1px;
+    }
+
+    /* ─── Lightbox ──────────────────────────────────────────── */
+    #lightbox {
+      display: none; position: fixed; inset: 0; z-index: 9000;
+      background: rgba(0,0,0,.92); align-items: center; justify-content: center;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img {
+      max-width: 90vw; max-height: 85vh; border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: 0 0 60px rgba(0,0,0,.8);
+    }
+    #lb-close {
+      position: absolute; top: 1.5rem; right: 2rem;
+      font-size: 2rem; color: var(--text); cursor: pointer; background: none; border: none;
+    }
+
+    /* ─── SLOT MACHINE ──────────────────────────────────────── */
+    .slot-container {
+      background: var(--bg2);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      max-width: 560px;
+      margin: 0 auto;
+      box-shadow: 0 0 40px rgba(245,197,24,.2), inset 0 0 30px rgba(0,0,0,.5);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .slot-container::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--red), var(--gold), var(--green), var(--gold), var(--red));
+    }
+
+    .slot-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; color: var(--gold);
+      text-shadow: var(--glow-gold); margin-bottom: .3rem;
+    }
+    .slot-subtitle {
+      font-family: 'Oswald', sans-serif; font-size: .75rem; letter-spacing: 2px;
+      color: var(--muted); text-transform: uppercase; margin-bottom: 1.5rem;
+    }
+
+    .credits-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(0,0,0,.4); border: 1px solid var(--border);
+      border-radius: 8px; padding: .5rem 1.2rem; margin-bottom: 1.5rem;
+      font-family: 'Oswald', sans-serif;
+    }
+    .cr-label { font-size: .7rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+    .cr-value { font-size: 1.4rem; color: var(--gold); }
+    .cr-win { font-size: 1.4rem; color: var(--green); min-width: 60px; text-align: right; }
+
+    .reels-wrap {
+      display: flex; gap: .8rem; justify-content: center; margin-bottom: 1.5rem;
+    }
+
+    .reel {
+      width: 110px; height: 130px;
+      background: rgba(0,0,0,.6);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 0 20px rgba(0,0,0,.8);
+    }
+    .reel::before, .reel::after {
+      content: ''; position: absolute; left: 0; right: 0; height: 40px; z-index: 2; pointer-events: none;
+    }
+    .reel::before {
+      top: 0;
+      background: linear-gradient(to bottom, rgba(8,8,15,.95), transparent);
+    }
+    .reel::after {
+      bottom: 0;
+      background: linear-gradient(to top, rgba(8,8,15,.95), transparent);
+    }
+
+    .reel-inner {
+      position: absolute; left: 0; right: 0;
+      display: flex; flex-direction: column; align-items: center;
+      transition: transform .6s cubic-bezier(.25,.46,.45,.94);
+    }
+
+    .reel-sym {
+      width: 110px; height: 130px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.2rem; flex-shrink: 0;
+      user-select: none;
+    }
+
+    .reel-highlight {
+      position: absolute; left: 4px; right: 4px;
+      top: 50%; transform: translateY(-50%);
+      height: 130px; border: 2px solid rgba(245,197,24,.3);
+      border-radius: 8px; pointer-events: none; z-index: 3;
+    }
+
+    .spin-btn {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1rem; letter-spacing: 3px; text-transform: uppercase;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color: #08080f; font-weight: 700;
+      border: none; border-radius: 8px;
+      padding: .9rem 3rem;
+      cursor: pointer; width: 100%;
+      transition: all .2s;
+      box-shadow: 0 4px 20px rgba(245,197,24,.4);
+    }
+    .spin-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #ffe066, var(--gold));
+      box-shadow: 0 6px 28px rgba(245,197,24,.6);
+      transform: translateY(-1px);
+    }
+    .spin-btn:active:not(:disabled) { transform: translateY(1px); }
+    .spin-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    .paytable-toggle {
+      margin-top: 1rem; font-family: 'Oswald', sans-serif;
+      font-size: .75rem; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted); cursor: pointer; background: none; border: none;
+      transition: color .2s;
+    }
+    .paytable-toggle:hover { color: var(--gold); }
+
+    .paytable {
+      display: none; margin-top: 1rem;
+      background: rgba(0,0,0,.4); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1rem;
+      font-family: 'Oswald', sans-serif; font-size: .85rem;
+    }
+    .paytable.open { display: block; }
+    .pt-row {
+      display: flex; justify-content: space-between; padding: .25rem 0;
+      border-bottom: 1px solid rgba(245,197,24,.08);
+    }
+    .pt-row:last-child { border: none; }
+    .pt-syms { letter-spacing: 4px; }
+    .pt-mult { color: var(--gold); }
+
+    .slot-msg {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; min-height: 1.6rem;
+      margin-top: .8rem; color: var(--green);
+      text-shadow: var(--glow-grn);
+      transition: opacity .3s;
+    }
+
+    /* WIN FLASH */
+    @keyframes winFlash {
+      0%,100% { box-shadow: 0 0 40px rgba(245,197,24,.2), inset 0 0 30px rgba(0,0,0,.5); }
+      50% { box-shadow: 0 0 80px rgba(0,230,118,.6), inset 0 0 30px rgba(0,230,118,.1); }
+    }
+    .slot-container.win-flash { animation: winFlash .4s ease 3; }
+
+    /* ─── Stats row ─────────────────────────────────────────── */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2rem;
+    }
+    .stat-box {
+      background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.2rem 1rem; text-align: center;
+    }
+    .stat-num {
+      font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold);
+      display: block; line-height: 1.1;
+    }
+    .stat-label {
+      font-family: 'Oswald', sans-serif; font-size: .72rem; letter-spacing: 2px;
+      color: var(--muted); text-transform: uppercase; margin-top: .2rem; display: block;
+    }
+
+    /* ─── Warning box ───────────────────────────────────────── */
+    .warn-box {
+      background: rgba(230,57,80,.08);
+      border: 1px solid rgba(230,57,80,.3);
+      border-left: 4px solid var(--red);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .warn-box strong { color: var(--red); }
+
+    /* ─── Footer ────────────────────────────────────────────── */
+    footer {
+      background: var(--bg2); border-top: 1px solid var(--border);
+      padding: 2rem; text-align: center;
+      font-family: 'Oswald', sans-serif; font-size: .75rem; letter-spacing: 1.5px;
+      color: var(--muted); text-transform: uppercase;
+    }
+
+    /* ─── Misc ──────────────────────────────────────────────── */
+    .tag {
+      display: inline-block;
+      background: rgba(245,197,24,.1); border: 1px solid rgba(245,197,24,.2);
+      color: var(--gold); font-family: 'Oswald', sans-serif;
+      font-size: .7rem; letter-spacing: 1.5px; text-transform: uppercase;
+      padding: .15rem .7rem; border-radius: 20px; margin-right: .4rem; margin-bottom: .4rem;
+    }
+    .img-inline {
+      width: 100%; border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 1.5rem 0;
+      object-fit: cover; max-height: 340px;
+    }
+
+    @media (max-width: 700px) {
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .reels-wrap { gap: .5rem; }
+      .reel { width: 90px; }
+      .reel-sym { width: 90px; font-size: 2.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ───── NAV ───── -->
+<nav id="main-nav">
+  <div class="nav-logo" onclick="goPage('home')">🎰 CasinoEdu</div>
+  <div class="nav-links">
+    <button onclick="goPage('home')"    id="nav-home">Úvod</button>
+    <button onclick="goPage('history')" id="nav-history">Historie</button>
+    <button onclick="goPage('current')" id="nav-current">Současnost</button>
+    <button onclick="goPage('resp')"    id="nav-resp">Zodpovědnost</button>
+    <button onclick="goPage('slot')"    id="nav-slot">🎰 Automat</button>
+  </div>
+</nav>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- Hero -->
+  <section id="hero">
+    <div class="hero-badge">⚠ Pouze pro vzdělávací účely · 18+</div>
+    <h1 class="hero-title">Svět <span>Kasin</span><br>& Hazardních Her</h1>
+    <p class="hero-sub">
+      Prozkoumejte fascinující historii hazardu, jeho dnešní podobu, naučte se rozpoznat rizika
+      a vyzkoušejte si free automat bez jakékoliv finanční sázky.
+    </p>
+    <div class="hero-cta">
+      <button class="btn btn-gold" onclick="goPage('slot')">🎰 Vyzkoušet automat</button>
+      <button class="btn btn-outline" onclick="goPage('history')">Číst historii →</button>
+    </div>
+  </section>
+
+  <!-- Cards section -->
+  <div class="section-wrap">
+    <h2 class="section-title">Co zde najdete</h2>
+    <div class="divider"></div>
+    <p class="lead">Tento vzdělávací portál přibližuje svět hazardních her objektivně a zodpovědně.</p>
+
+    <div class="cards-grid">
+      <div class="card" onclick="goPage('history')">
+        <span class="card-icon">🏛️</span>
+        <h3>Historie hazardu</h3>
+        <p>Od antické kostky po Las Vegas — tisíciletá pouť hazardních her napříč civilizacemi.</p>
+        <div class="card-arrow">Číst více →</div>
+      </div>
+      <div class="card" onclick="goPage('current')">
+        <span class="card-icon">🌐</span>
+        <h3>Online kasina dnes</h3>
+        <p>Miliardový průmysl, regulace, RTP, bonusy a jak fungují moderní kasino systémy.</p>
+        <div class="card-arrow">Číst více →</div>
+      </div>
+      <div class="card" onclick="goPage('resp')">
+        <span class="card-icon">🛡️</span>
+        <h3>Zodpovědné hraní</h3>
+        <p>Příznaky závislosti, jak nastavit limity a kde hledat pomoc. Vědomosti zachraňují.</p>
+        <div class="card-arrow">Číst více →</div>
+      </div>
+      <div class="card" onclick="goPage('slot')">
+        <span class="card-icon">🎰</span>
+        <h3>Free automat</h3>
+        <p>Vyzkoušejte si skutečný herní automat zcela zdarma — bez vkladů, jen pro zábavu a pochopení mechaniky.</p>
+        <div class="card-arrow">Hrát →</div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-box">
+        <span class="stat-num">~500 mld.</span>
+        <span class="stat-label">€ ročně — světový trh hazardu</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">1–3 %</span>
+        <span class="stat-label">populace trpí závislostí na gamblu</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">5 000+</span>
+        <span class="stat-label">let — věk hazardních her</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /home -->
+
+
+<!-- ═══════════════ HISTORY ═══════════════ -->
+<div id="page-history" class="page">
+  <div class="section-wrap">
+    <button class="back-btn" onclick="goPage('home')">← Zpět na úvod</button>
+
+    <h2 class="section-title">Historie Hazardu</h2>
+    <div class="divider"></div>
+    <p class="lead">Hazardní hry patří mezi nejstarší zábavy lidstva. Provázejí nás od prvních civilizací až po digitální éru.</p>
+
+    <!-- inline IMG -->
+    <img
+      class="img-inline"
+      src="https://images.unsplash.com/photo-1511193311914-0346f16efe90?w=1000&q=80"
+      alt="Historická zobrazení kostek a hracích karet"
+    />
+
+    <div class="timeline">
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">cca 3 000 př. n. l.</div>
+        <h3 class="sub-title">Mezopotámie a první kostky</h3>
+        <p>
+          Nejstarší nalezené hrací kostky pocházejí z oblasti dnešního Iráku. Sumerové a Babylóňané využívali
+          zvířecí astragaly (kůstky ze skopích kotníků) jako primitivní kostky při věšteckých i herních rituálech.
+        </p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">800 př. n. l. — 400 n. l.</div>
+        <h3 class="sub-title">Antické Řecko a Řím</h3>
+        <p>
+          Řekové hráli <em>kubeia</em> (kostky), Římané milovali <em>alea</em>. Julius Caesar proslul výrokem
+          „Alea iacta est". Hazard byl v Římě de facto zakázán — mimo festival Saturnálie.
+          Vznikaly první podzemní herny.
+        </p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">9. – 14. stol.</div>
+        <h3 class="sub-title">Hrací karty přicházejí z Asie</h3>
+        <p>
+          Karty vznikly v Číně za dynastie Tang, přes arabský svět se ve 14. století dostaly do Evropy.
+          Italové a Francouzi vytvořili standardní balíčky 52 karet. Poker a baccarat mají kořeny právě zde.
+        </p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">1638</div>
+        <h3 class="sub-title">Ridotto — první veřejné kasino</h3>
+        <p>
+          Benátky otevřely <em>Ridotto</em> — první licencované herní zařízení na světě. Vstup byl povolen
+          jen šlechtě v maskách. Základ moderního kasinového průmyslu byl položen.
+        </p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">1891</div>
+        <h3 class="sub-title">Vynález výherního automatu</h3>
+        <p>
+          Sittman a Pitt z New Yorku sestrojili první hráčský stroj s bubny a karetními symboly.
+          O pár let později Charles Fey vytvořil <em>Liberty Bell</em> — první automat s automatickou výplatou.
+          Tři zvony = maximální výhra.
+        </p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">1931 – 1970</div>
+        <h3 class="sub-title">Las Vegas a zlatá éra kasin</h3>
+        <p>
+          Nevada legalizuje hazard v roce 1931. Spojení s organizovaným zločinem (Bugsy Siegel, Flamingo Hotel),
+          pak převzetí korporacemi. Las Vegas se stává světovou hazardní metropolí.
+        </p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">1994 – dnes</div>
+        <h3 class="sub-title">Online revoluce</h3>
+        <p>
+          Antigua a Barbuda jako první vydaly online herní licence. Microgaming spustil první online kasino.
+          Dnes existuje přes 3 000 online kasin s miliardami uživatelů po celém světě.
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Gallery -->
+    <h3 class="sub-title" style="margin-top:3rem;">Galerie historických míst</h3>
+    <div class="gallery-grid">
+      <div class="gal-item" onclick="openLightbox(this)">
+        <img src="https://images.unsplash.com/photo-1605870445919-838d190e8e1b?w=600&q=75" alt="Las Vegas" data-full="https://images.unsplash.com/photo-1605870445919-838d190e8e1b?w=1200" />
+        <div class="gal-overlay"><span class="gal-label">Las Vegas Strip</span></div>
+      </div>
+      <div class="gal-item" onclick="openLightbox(this)">
+        <img src="https://images.unsplash.com/photo-1563941406054-949a56aa7bc6?w=600&q=75" alt="Monte Carlo" data-full="https://images.unsplash.com/photo-1563941406054-949a56aa7bc6?w=1200" />
+        <div class="gal-overlay"><span class="gal-label">Monte Carlo Casino</span></div>
+      </div>
+      <div class="gal-item" onclick="openLightbox(this)">
+        <img src="https://images.unsplash.com/photo-1504279577054-acfeccf8fc52?w=600&q=75" alt="Poker" data-full="https://images.unsplash.com/photo-1504279577054-acfeccf8fc52?w=1200" />
+        <div class="gal-overlay"><span class="gal-label">Pokrový turnaj</span></div>
+      </div>
+    </div>
+
+    <div style="margin-top:2.5rem; display:flex; gap:1rem;">
+      <button class="btn btn-outline" onclick="goPage('current')">Současnost →</button>
+      <button class="btn btn-gold" onclick="goPage('slot')">🎰 Vyzkoušet automat</button>
+    </div>
+  </div>
+</div><!-- /history -->
+
+
+<!-- ═══════════════ CURRENT ═══════════════ -->
+<div id="page-current" class="page">
+  <div class="section-wrap">
+    <button class="back-btn" onclick="goPage('home')">← Zpět na úvod</button>
+
+    <h2 class="section-title">Současný Svět Hazardu</h2>
+    <div class="divider"></div>
+    <p class="lead">Online kasina, mobilní hry a esports sázení. Průmysl generuje stovky miliard dolarů ročně a neustále se transformuje.</p>
+
+    <span class="tag">Online kasina</span>
+    <span class="tag">RTP</span>
+    <span class="tag">Regulace</span>
+    <span class="tag">Kryptoměny</span>
+    <span class="tag">Živá kasina</span>
+
+    <h3 class="sub-title">Jak fungují online kasina?</h3>
+    <p>
+      Moderní online kasina jsou licencovány regulátory (Malta Gaming Authority, UKGC, Gibraltar…).
+      Klíčovým pojmem je <strong>RTP (Return to Player)</strong> — procento sázek, které automat
+      průměrně vrátí hráčům. Typické RTP je 94–97 %. Zbytek tvoří zisk kasina (house edge).
+    </p>
+    <p style="margin-top:1rem">
+      Výsledky jsou generovány pomocí <strong>RNG (Random Number Generator)</strong> — certifikovaného
+      generátoru náhodných čísel, který pravidelně auditují nezávislé laboratoře (eCOGRA, iTech Labs).
+    </p>
+
+    <!-- Accordion -->
+    <h3 class="sub-title">Časté otázky & fakta</h3>
+    <div class="accordion">
+
+      <div class="acc-item">
+        <button class="acc-header" onclick="toggleAcc(this)">
+          <span>Jak kasino vydělává? (House Edge)</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="acc-body">
+          Každá kasinová hra má matematicky garantovanou výhodu kasina. Ruletový nulový sektor dává domu výhodu
+          2,7 % (evropská ruleta) nebo 5,26 % (americká). U blackjacku při správné strategii klesá house edge
+          na méně než 0,5 %. Automaty mívají house edge 3–10 %. Dlouhodobě je tedy statisticky nemožné vyhrávat.
+        </div>
+      </div>
+
+      <div class="acc-item">
+        <button class="acc-header" onclick="toggleAcc(this)">
+          <span>Co jsou kasino bonusy a jak fungují?</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="acc-body">
+          Kasina lákají hráče welcome bonusy (např. 100 % do 5 000 Kč) nebo free spiny. Klíčový parametr je
+          <strong>wagering requirement</strong> — kolikrát musíte bonusovou částku prosázet, než ji lze vybrat.
+          Wagering 40× znamená, že z bonusu 1 000 Kč musíte prosázet 40 000 Kč. Vzhledem k house edge je
+          matematická hodnota většiny bonusů záporná.
+        </div>
+      </div>
+
+      <div class="acc-item">
+        <button class="acc-header" onclick="toggleAcc(this)">
+          <span>Živá kasina — co to je?</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="acc-body">
+          Live dealer kasina streamují skutečné krupiéry z profesionálních studií (Evolution Gaming, Pragmatic Live).
+          Hráči vidí fyzické karty a ruletu v reálném čase. Technologie HD kamery a OCR (rozpoznávání karet)
+          umožňují přenášet výsledky přímo do herního rozhraní. Tento segment roste nejrychleji.
+        </div>
+      </div>
+
+      <div class="acc-item">
+        <button class="acc-header" onclick="toggleAcc(this)">
+          <span>Kryptoměny a blockchain v kasinech</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="acc-body">
+          Provably fair kasina využívají blockchain k ověření, že výsledky nebyly manipulovány.
+          Hráč může sám zkontrolovat SHA-256 hash každého kola. Bitcoin, Ethereum a stablecoiny
+          se staly populárními platidly díky anonymitě a rychlosti transakcí. Regulace krypto kasin
+          je ale stále velmi nejednotná.
+        </div>
+      </div>
+
+      <div class="acc-item">
+        <button class="acc-header" onclick="toggleAcc(this)">
+          <span>Mobilní gaming a gamifikace</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="acc-body">
+          Přes 70 % kasinových sázek dnes pochází z mobilních zařízení. Kasina přidávají prvky gamifikace —
+          úkoly, levelování, turnaje — aby prodloužila session hráče. Loot boxy ve videohrách jsou regulátory
+          v mnoha zemích nově klasifikovány jako forma hazardu.
+        </div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:2.5rem; display:flex; gap:1rem; flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="goPage('history')">← Historie</button>
+      <button class="btn btn-outline" onclick="goPage('resp')">Zodpovědnost →</button>
+      <button class="btn btn-gold" onclick="goPage('slot')">🎰 Vyzkoušet automat</button>
+    </div>
+  </div>
+</div><!-- /current -->
+
+
+<!-- ═══════════════ RESPONSIBILITY ═══════════════ -->
+<div id="page-resp" class="page">
+  <div class="section-wrap">
+    <button class="back-btn" onclick="goPage('home')">← Zpět na úvod</button>
+
+    <h2 class="section-title">Zodpovědné Hraní</h2>
+    <div class="divider"></div>
+    <p class="lead">Hazard může být zábava — pokud má jasné hranice. Závislost na gamblu je certifikovaná duševní porucha s vážnými dopady.</p>
+
+    <div class="warn-box">
+      <strong>⚠ Upozornění:</strong> Hazardní hry jsou určeny výhradně pro dospělé (18+). Gambling nikdy
+      nenahrazuje příjem. Hrajte jen pro zábavu s penězi, jejichž ztrátu si můžete dovolit.
+      Pokud máte problémy, volejte linku pomoci <strong>800 350 000</strong> (zdarma, 24/7).
+    </div>
+
+    <h3 class="sub-title">Příznaky závislosti na gamblu</h3>
+    <p>Podle diagnostických kritérií DSM-5 hovoříme o poruše, pokud osoba vykazuje 4+ z těchto příznaků:</p>
+
+    <div class="cards-grid" style="margin-top:1rem;">
+      <div class="card" style="cursor:default;">
+        <span class="card-icon">🎭</span>
+        <h3>Tolerance</h3>
+        <p>Potřeba sázet stále vyšší částky pro dosažení stejného vzrušení.</p>
+      </div>
+      <div class="card" style="cursor:default;">
+        <span class="card-icon">🔄</span>
+        <h3>Honba za ztrátami</h3>
+        <p>Vrácení se druhý den, aby „dohnal" prohrané peníze. Klasická past.</p>
+      </div>
+      <div class="card" style="cursor:default;">
+        <span class="card-icon">🤫</span>
+        <h3>Skrývání</h3>
+        <p>Lhaní rodině a přátelům o rozsahu gamblování nebo proher.</p>
+      </div>
+      <div class="card" style="cursor:default;">
+        <span class="card-icon">💸</span>
+        <h3>Finanční problémy</h3>
+        <p>Půjčky, krádeže nebo prodej majetku k financování her.</p>
+      </div>
+    </div>
+
+    <h3 class="sub-title">Jak si nastavit limity?</h3>
+    <p>
+      Každé licencované online kasino v EU musí nabízet nástroje zodpovědného hraní: <br>
+      <strong>Denní/týdenní/měsíční limit vkladů</strong> — nastavte si maximální částku. <br>
+      <strong>Time-out</strong> — dočasné přerušení účtu na 24h–6 týdnů. <br>
+      <strong>Sebeexkluze</strong> — trvalý zákaz v rámci národního registru (v ČR přes MFČR).
+    </p>
+
+    <h3 class="sub-title">Kde hledat pomoc v ČR</h3>
+    <div class="accordion">
+      <div class="acc-item">
+        <button class="acc-header" onclick="toggleAcc(this)">
+          <span>📞 Linka pomoci v krizi</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="acc-body">
+          <strong>Národní linka pomoci</strong> pro osoby ohrožené hazardním hraním: <strong>800 350 000</strong>
+          (bezplatná, nepřetržitá). Provozovatel: Asociace poskytovatelů sociálních služeb ČR.
+        </div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-header" onclick="toggleAcc(this)">
+          <span>🏥 Ambulantní léčba</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="acc-body">
+          AT ambulance (alkohol/tabak/gambling) jsou dostupné ve všech krajských městech.
+          Psychiatrické kliniky poskytují kognitivně-behaviorální terapii prokazatelně účinnou
+          při léčbě gamblerství. Léčba je hrazena z veřejného zdravotního pojištění.
+        </div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-header" onclick="toggleAcc(this)">
+          <span>👥 Anonymní Gambleři (AG)</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="acc-body">
+          Svépomocné skupiny fungující na principu 12 kroků (analogie AA).
+          Setkání probíhají po celé ČR, účast je zdarma a anonymní. Web: <em>anonymni-gambleri.cz</em>.
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:2.5rem; display:flex; gap:1rem; flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="goPage('current')">← Současnost</button>
+      <button class="btn btn-gold" onclick="goPage('slot')">🎰 Vyzkoušet FREE automat</button>
+    </div>
+  </div>
+</div><!-- /resp -->
+
+
+<!-- ═══════════════ SLOT MACHINE ═══════════════ -->
+<div id="page-slot" class="page">
+  <div class="section-wrap">
+    <button class="back-btn" onclick="goPage('home')">← Zpět na úvod</button>
+
+    <h2 class="section-title">Free Výherní Automat</h2>
+    <div class="divider"></div>
+    <p class="lead">100 % zdarma — žádné vklady, žádná registrace. Hra slouží k pochopení mechaniky automatů a jejich matematiky.</p>
+
+    <div class="warn-box">
+      <strong>⚠ Vzdělávací účely:</strong> Tento automat je ZCELA FIKTIVNÍ. Kredity nemají žádnou
+      peněžní hodnotu a nelze je vyměnit za peníze. Slouží výhradně k demonstraci herní mechaniky.
+    </div>
+
+    <!-- SLOT MACHINE -->
+    <div class="slot-container" id="slotMachine">
+
+      <div class="slot-title">🎰 Lucky Vegas</div>
+      <div class="slot-subtitle">Free Demo · No Real Money</div>
+
+      <div class="credits-row">
+        <div>
+          <div class="cr-label">Kredity</div>
+          <div class="cr-value" id="credits">100</div>
+        </div>
+        <div>
+          <div class="cr-label">Sázka</div>
+          <div style="display:flex;gap:.4rem;align-items:center;margin-top:.2rem;">
+            <button onclick="changeBet(-1)" style="background:rgba(245,197,24,.15);border:1px solid var(--border);color:var(--gold);width:28px;height:28px;border-radius:4px;cursor:pointer;font-size:1rem;">−</button>
+            <div class="cr-value" id="bet" style="min-width:28px;text-align:center;">5</div>
+            <button onclick="changeBet(1)"  style="background:rgba(245,197,24,.15);border:1px solid var(--border);color:var(--gold);width:28px;height:28px;border-radius:4px;cursor:pointer;font-size:1rem;">+</button>
+          </div>
+        </div>
+        <div>
+          <div class="cr-label">Výhra</div>
+          <div class="cr-win" id="lastWin">—</div>
+        </div>
+      </div>
+
+      <div class="reels-wrap">
+        <div class="reel" id="reel0">
+          <div class="reel-inner" id="ri0"></div>
+          <div class="reel-highlight"></div>
+        </div>
+        <div class="reel" id="reel1">
+          <div class="reel-inner" id="ri1"></div>
+          <div class="reel-highlight"></div>
+        </div>
+        <div class="reel" id="reel2">
+          <div class="reel-inner" id="ri2"></div>
+          <div class="reel-highlight"></div>
+        </div>
+      </div>
+
+      <button class="spin-btn" id="spinBtn" onclick="spin()">🎰 TOČIT</button>
+
+      <div class="slot-msg" id="slotMsg"></div>
+
+      <button class="paytable-toggle" onclick="togglePaytable()">📋 Zobrazit výplatní tabulku</button>
+      <div class="paytable" id="paytable">
+        <div class="pt-row"><span class="pt-syms">💎💎💎</span><span class="pt-mult">× 50</span></div>
+        <div class="pt-row"><span class="pt-syms">7️⃣7️⃣7️⃣</span><span class="pt-mult">× 30</span></div>
+        <div class="pt-row"><span class="pt-syms">🍋🍋🍋</span><span class="pt-mult">× 15</span></div>
+        <div class="pt-row"><span class="pt-syms">🍒🍒🍒</span><span class="pt-mult">× 12</span></div>
+        <div class="pt-row"><span class="pt-syms">🍊🍊🍊</span><span class="pt-mult">× 10</span></div>
+        <div class="pt-row"><span class="pt-syms">⭐⭐⭐</span><span class="pt-mult">× 8</span></div>
+        <div class="pt-row"><span class="pt-syms">🔔🔔🔔</span><span class="pt-mult">× 6</span></div>
+        <div class="pt-row"><span class="pt-syms">🍇🍇🍇</span><span class="pt-mult">× 4</span></div>
+        <div class="pt-row"><span class="pt-syms">💎💎❓</span><span class="pt-mult">× 5 (2×💎)</span></div>
+        <div class="pt-row"><span class="pt-syms">7️⃣7️⃣❓</span><span class="pt-mult">× 3 (2×7️⃣)</span></div>
+        <div class="pt-row" style="color:var(--muted);font-size:.8rem;margin-top:.3rem;">
+          <span>RTP (demo) ≈ 95 %</span>
+          <span>House Edge ≈ 5 %</span>
+        </div>
+      </div>
+
+      <div style="margin-top:1.2rem;">
+        <button onclick="resetCredits()" style="background:none;border:1px solid rgba(138,127,114,.3);color:var(--muted);font-family:'Oswald',sans-serif;font-size:.72rem;letter-spacing:1.5px;padding:.3rem .9rem;border-radius:4px;cursor:pointer;text-transform:uppercase;transition:color .2s,border-color .2s;"
+          onmouseover="this.style.color='var(--gold)';this.style.borderColor='var(--gold)'"
+          onmouseout="this.style.color='var(--muted)';this.style.borderColor='rgba(138,127,114,.3)'">
+          🔄 Reset kreditů
+        </button>
+      </div>
+
+    </div>
+
+    <h3 class="sub-title" style="margin-top:3rem;">Co vás automat naučí?</h3>
+    <p>
+      Zkuste hrát 50+ kol a sledujte, jak se vyvíjí váš zůstatek. Díky house edge (matematické výhodě kasina)
+      bude většina hráčů dlouhodobě <strong>ztrácet</strong>. Krátkodobé výhry jsou možné — proto hazard láká.
+      Ale statistika mluví jasně: <em>dům vždy nakonec vyhraje.</em>
+    </p>
+
+    <div style="margin-top:2rem; display:flex; gap:1rem; flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="goPage('resp')">🛡️ Zodpovědné hraní</button>
+      <button class="btn btn-outline" onclick="goPage('history')">🏛 Historie</button>
+    </div>
+
+  </div>
+</div><!-- /slot -->
+
+<!-- Lightbox -->
+<div id="lightbox">
+  <button id="lb-close" onclick="closeLightbox()">✕</button>
+  <img id="lb-img" src="" alt="Zvětšený snímek" />
+</div>
+
+<footer>
+  <p>© 2025 CasinoEdu · Pouze vzdělávací obsah · Hráčům do 18 let přísně zakázáno</p>
+  <p style="margin-top:.5rem; color:#555;">Autor: Student + Claude Sonnet 4.6 (Anthropic) | Nepodporuje ani nepropaguje skutečné hazardní hraní.</p>
+</footer>
+
+<script>
+/* ─── PAGE ROUTING ──────────────────────────────────── */
+const pages = ['home','history','current','resp','slot'];
+
+function goPage(id) {
+  pages.forEach(p => {
+    document.getElementById('page-' + p).classList.remove('active');
+    const btn = document.getElementById('nav-' + p);
+    if (btn) btn.classList.remove('nav-active');
+  });
+  document.getElementById('page-' + id).classList.add('active');
+  const btn = document.getElementById('nav-' + id);
+  if (btn) btn.classList.add('nav-active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ─── ACCORDION ─────────────────────────────────────── */
+function toggleAcc(header) {
+  const body = header.nextElementSibling;
+  const isOpen = header.classList.contains('open');
+  // close all in same container
+  header.closest('.accordion').querySelectorAll('.acc-header').forEach(h => {
+    h.classList.remove('open');
+    h.nextElementSibling.classList.remove('open');
+  });
+  if (!isOpen) {
+    header.classList.add('open');
+    body.classList.add('open');
+  }
+}
+
+/* ─── GALLERY / LIGHTBOX ─────────────────────────────── */
+function openLightbox(item) {
+  const img = item.querySelector('img');
+  document.getElementById('lb-img').src = img.dataset.full || img.src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+document.getElementById('lightbox').addEventListener('click', function(e) {
+  if (e.target === this) closeLightbox();
+});
+
+/* ─── PAYTABLE TOGGLE ────────────────────────────────── */
+function togglePaytable() {
+  document.getElementById('paytable').classList.toggle('open');
+}
+
+/* ─── SLOT MACHINE ───────────────────────────────────── */
+const SYMBOLS = ['💎','7️⃣','🍋','🍒','🍊','⭐','🔔','🍇'];
+const WEIGHTS  = [  2,    4,   8,   8,   10,  12,  14,  16]; // lower = rarer
+
+// weighted random symbol
+function weightedSym() {
+  const total = WEIGHTS.reduce((a,b) => a+b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < SYMBOLS.length; i++) {
+    r -= WEIGHTS[i];
+    if (r <= 0) return SYMBOLS[i];
+  }
+  return SYMBOLS[SYMBOLS.length - 1];
+}
+
+const PAYOUTS = {
+  '💎💎💎': 50,
+  '7️⃣7️⃣7️⃣': 30,
+  '🍋🍋🍋': 15,
+  '🍒🍒🍒': 12,
+  '🍊🍊🍊': 10,
+  '⭐⭐⭐':  8,
+  '🔔🔔🔔':  6,
+  '🍇🍇🍇':  4,
+};
+
+let credits = 100;
+let bet = 5;
+let spinning = false;
+
+// Build reels with random symbols
+function buildReels() {
+  for (let r = 0; r < 3; r++) {
+    const inner = document.getElementById('ri' + r);
+    inner.innerHTML = '';
+    // 20 symbols per reel
+    for (let i = 0; i < 20; i++) {
+      const div = document.createElement('div');
+      div.className = 'reel-sym';
+      div.textContent = weightedSym();
+      inner.appendChild(div);
+    }
+  }
+}
+
+function changeBet(delta) {
+  const bets = [1,2,5,10,20,50];
+  let idx = bets.indexOf(bet) + delta;
+  idx = Math.max(0, Math.min(bets.length - 1, idx));
+  bet = bets[idx];
+  document.getElementById('bet').textContent = bet;
+}
+
+function resetCredits() {
+  credits = 100; bet = 5;
+  updateUI();
+  document.getElementById('slotMsg').textContent = '🔄 Kredity obnoveny!';
+  setTimeout(() => document.getElementById('slotMsg').textContent = '', 2000);
+}
+
+function updateUI() {
+  document.getElementById('credits').textContent = credits;
+  document.getElementById('bet').textContent = bet;
+}
+
+// Get the visible (middle) symbol index for each reel
+function getVisibleIdx(inner) {
+  const transform = inner.style.transform;
+  if (!transform) return 9;
+  const match = transform.match(/translateY\((-?\d+(?:\.\d+)?)px\)/);
+  if (!match) return 9;
+  const y = parseFloat(match[1]);
+  return Math.round(-y / 130);
+}
+
+async function spin() {
+  if (spinning) return;
+  if (credits < bet) {
+    document.getElementById('slotMsg').textContent = '😔 Nedostatek kreditů! Resetujte hru.';
+    return;
+  }
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('slotMsg').textContent = '';
+  document.getElementById('lastWin').textContent = '—';
+
+  credits -= bet;
+  updateUI();
+
+  // Rebuild reels
+  buildReels();
+
+  // Determine result symbols first
+  const results = [weightedSym(), weightedSym(), weightedSym()];
+
+  // Inject results at position 9 (visible middle)
+  for (let r = 0; r < 3; r++) {
+    const inner = document.getElementById('ri' + r);
+    inner.children[9].textContent = results[r];
+    // Reset instantly
+    inner.style.transition = 'none';
+    inner.style.transform = 'translateY(0px)';
+  }
+
+  // Staggered spin animation
+  const spinPromises = [0, 1, 2].map(r => new Promise(resolve => {
+    const inner = document.getElementById('ri' + r);
+    const delay = r * 220;
+    const spinDistance = (5 + r * 3) * 130; // extra spins
+    const targetY = -(9 * 130) + spinDistance * Math.round((spinDistance / 130));
+
+    // Quick fake spin
+    setTimeout(() => {
+      inner.style.transition = 'none';
+      const startOffset = -spinDistance;
+      inner.style.transform = `translateY(${startOffset}px)`;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const duration = 700 + r * 300;
+          inner.style.transition = `transform ${duration}ms cubic-bezier(.17,.67,.35,1)`;
+          inner.style.transform = `translateY(${-(9 * 130)}px)`;
+          setTimeout(resolve, duration + 50);
+        });
+      });
+    }, delay);
+  }));
+
+  await Promise.all(spinPromises);
+
+  // Calculate win
+  const key = results.join('');
+  let mult = PAYOUTS[key] || 0;
+
+  // Two of a kind bonus
+  if (!mult) {
+    if (results[0] === results[1] && results[0] === '💎') mult = 5;
+    else if (results[0] === results[1] && results[0] === '7️⃣') mult = 3;
+  }
+
+  const win = mult * bet;
+  if (win > 0) {
+    credits += win;
+    document.getElementById('lastWin').textContent = '+' + win;
+    const msgs = [
+      `🎉 Výhra! +${win} kreditů!`,
+      `🔥 Jackpot! +${win} kreditů!`,
+      `⭐ Skvělé! +${win} kreditů!`,
+    ];
+    document.getElementById('slotMsg').textContent = win >= 100 ? `💎 VELKÁ VÝHRA! +${win}!` : msgs[Math.floor(Math.random()*msgs.length)];
+    document.getElementById('slotMachine').classList.add('win-flash');
+    setTimeout(() => document.getElementById('slotMachine').classList.remove('win-flash'), 1300);
+  } else {
+    const loseMsgs = ['😬 Zkuste znovu!', '💨 Tentokrát ne...', '🎰 Smůla, točte dál!', '📊 Dům vždy vyhraje...'];
+    document.getElementById('slotMsg').textContent = loseMsgs[Math.floor(Math.random()*loseMsgs.length)];
+  }
+
+  updateUI();
+
+  if (credits <= 0) {
+    setTimeout(() => {
+      document.getElementById('slotMsg').textContent = '💸 Došly kredity! Klikni na Reset.';
+    }, 400);
+  }
+
+  spinning = false;
+  document.getElementById('spinBtn').disabled = false;
+}
+
+// Initialize
+buildReels();
+for (let r = 0; r < 3; r++) {
+  const inner = document.getElementById('ri' + r);
+  inner.style.transform = `translateY(${-(9 * 130)}px)`;
+}
+goPage('home');
+</script>
+</body>
+</html>
